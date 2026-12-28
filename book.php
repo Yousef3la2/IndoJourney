@@ -1,10 +1,12 @@
-<?php 
-   session_start();
+<?php
+require 'php/session.php';
+require 'php/config.php';
 
-   include("php/config.php");
-   if(!isset($_SESSION['valid'])){
-    header("Location: index.php");
-   }
+$user = $con->execute_query('SELECT Username, Email, Age FROM users WHERE Id = ?', [$_SESSION['id'] ?? 0])->fetch_assoc();
+if (!$user) {
+    header('Location: login.php');
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -23,20 +25,7 @@
 
         <div class="right-links">
 
-            <?php 
-            
-            $id = $_SESSION['id'];
-            $query = mysqli_query($con,"SELECT*FROM users WHERE Id=$id");
-
-            while($result = mysqli_fetch_assoc($query)){
-                $res_Uname = $result['Username'];
-                $res_Email = $result['Email'];
-                $res_Age = $result['Age'];
-                $res_id = $result['Id'];
-            }
-            
-            echo "<a href='edit.php?Id=$res_id' style='color:white;'>Change Profile</a>";
-            ?>
+            <a href='edit.php' style='color:white;'>Change Profile</a>
 
             <a href="php/logout.php"> <button class="btn">Log Out</button> </a>
 
@@ -47,10 +36,10 @@
        <div class="main-box top">
           <div class="top">
             <div class="box">
-                <p>Hello <b><?php echo $res_Uname ?></b>, Welcome</p>
+                <p>Hello <b><?= e($user['Username']) ?></b>, Welcome</p>
             </div>
             <div class="box">
-                <p>Your email is <b><?php echo $res_Email ?></b>.</p>
+                <p>Your email is <b><?= e($user['Email']) ?></b>.</p>
             </div>
           </div>
           <div class="bottom">

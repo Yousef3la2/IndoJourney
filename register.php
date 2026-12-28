@@ -1,5 +1,27 @@
-<?php 
-   session_start();
+<?php
+require 'php/config.php';
+
+$message = null;
+$registered = false;
+if (isset($_POST['submit'])) {
+    $profile = read_profile();
+    $password = $_POST['password'] ?? '';
+    if (!$profile || strlen($password) < 8) {
+        $message = 'Enter a valid email and age, and a password of at least 8 characters.';
+    } else {
+        try {
+            $con->execute_query(
+                'INSERT INTO users (Username, Email, Age, Password) VALUES (?, ?, ?, ?)',
+                [...$profile, password_hash($password, PASSWORD_DEFAULT)]
+            );
+            $registered = true;
+            $message = 'Registration successful!';
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() !== DUPLICATE_EMAIL) throw $e;
+            $message = 'This email is used, try another one please!';
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -16,40 +38,16 @@
     <body>
         <div class="container">
             <div class="main-box">
-            <?php 
-         
-         include("php/config.php");
-         if(isset($_POST['submit'])){
-            $username = $_POST['username'];
-            $email = $_POST['email'];
-            $age = $_POST['age'];
-            $password = $_POST['password'];
-
-         //verifying the unique email
-
-         $verify_query = mysqli_query($con,"SELECT Email FROM users WHERE Email='$email'");
-
-         if(mysqli_num_rows($verify_query) !=0 ){
-            echo "<div class='message'>
-                      <p>This email is used, Try another One Please!</p>
-                  </div> <br>";
-            echo "<a href='javascript:self.history.back()'><button class='btn'>Go Back</button>";
-         }
-         else{
-
-            mysqli_query($con,"INSERT INTO users(Username,Email,Age,Password) VALUES('$username','$email','$age','$password')") or die("Erroe Occured");
-
-            echo "<div class='message'>
-                      <p>Registration successfully!</p>
-                  </div> <br>";
-            echo "<a href='login.php'><button class='btn'>Login Now</button>";
-         
-
-         }
-
-         }else{
-         
-        ?>
+            <?php if ($message) { ?>
+                <div class='message'>
+                    <p><?= $message ?></p>
+                </div> <br>
+                <?php if ($registered) { ?>
+                <a href='login.php'><button class='btn'>Login Now</button></a>
+                <?php } else { ?>
+                <a href='register.php'><button class='btn'>Go Back</button></a>
+                <?php } ?>
+            <?php } else { ?>
                 <h2>Sign Up</h2>
                 </br>
                 <form action="" method="post">
@@ -61,7 +59,7 @@
                     </br>
                     <div class="input-box">
                         <span class="icon"><i class='bx bxs-envelope'></i></box-icon></span>
-                        <input type="text" name="email" id="email" autocomplete="off" required>
+                        <input type="email" name="email" id="email" autocomplete="off" required>
                         <label for="email">Email</label>
                     </div>
                     </br>
@@ -73,7 +71,7 @@
                     </br>
                     <div class="input-box">
                         <span class="icon"><i class='bx bxs-lock-alt' ></i></box-icon></span>
-                        <input type="password" name="password" id="password" autocomplete="off" required>
+                        <input type="password" name="password" id="password" minlength="8" autocomplete="new-password" required>
                         <label for="password">Password</label>
                     </div>
                     </br>

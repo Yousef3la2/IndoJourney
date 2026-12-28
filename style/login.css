@@ -154,3 +154,13 @@ top:-3px;
         margin-top: 0;
     }
 }
+
+.message{
+    text-align: center;
+    background: #00000059;
+    padding: 15px 0px;
+    border:2px solid #000000;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    color: rgb(255, 163, 51,1);
+}

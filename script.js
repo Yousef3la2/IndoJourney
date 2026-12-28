@@ -46,3 +46,8 @@ function checkTime(i) {
    return i;
 }
 startTime();
+
+// GitHub Pages cannot run PHP, so the booking button would download login.php there.
+if (location.hostname.endsWith('github.io')) {
+   document.querySelector('a[href="login.php"]').href = 'https://github.com/Yousef3la2/IndoJourney#run-it-locally';
+}
